@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quinta Chambacú — Registro de Visitas y Control</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Generador de Código QR -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        quinta: {
+                            50: '#f3f7f4',
+                            100: '#e2ede5',
+                            200: '#c6dbcd',
+                            300: '#9ec1ab',
+                            400: '#72a185',
+                            500: '#4f8466',
+                            600: '#3c6850',
+                            700: '#315441',
+                            800: '#284335',
+                            900: '#22382d',
+                        },
+                        tierra: {
+                            50: '#faf8f5',
+                            100: '#f3efe8',
+                            200: '#e5ddd0',
+                            300: '#d3c4ae',
+                            700: '#7c6548',
+                            800: '#66533d',
+                        },
+                        carbon: {
+                            900: '#141816',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            background-color: #faf8f5;
+            color: #141816;
+            -webkit-tap-highlight-color: transparent;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #ffffff !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-quinta-200 selection:text-quinta-900">
+
+    <!-- Notificación Toast Flotante -->
+    <div id="toast-container" class="fixed bottom-5 right-5 left-5 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Barra Superior -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-tierra-200 sticky top-0 z-30 no-print">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <button type="button" onclick="goHome()" class="flex items-center gap-3 text-left group focus:outline-none">
+                <div class="w-10 h-10 rounded-xl bg-quinta-700 text-white flex items-center justify-center shadow-sm group-hover:bg-quinta-800 transition">
+                    <i data-lucide="trees" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-carbon-900 leading-tight">Quinta Chambacú</h1>
+                    <p class="text-[11px] font-medium text-quinta-700">Control de Visitas y Acceso</p>
+                </div>
+            </button>
+
+            <div class="flex items-center gap-2">
+                <span id="sync-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-quinta-50 text-quinta-700 border border-quinta-200">
+                    <span class="w-1.5 h-1.5 rounded-full bg-quinta-500 animate-pulse"></span>
+                    Listo
+                </span>
+                <button id="btn-home-nav" type="button" onclick="goHome()" class="hidden px-3 py-2 rounded-xl text-xs font-semibold text-gray-700 hover:bg-tierra-100 border border-tierra-200 transition flex items-center gap-1.5">
+                    <i data-lucide="home" class="w-3.5 h-3.5"></i>
+                    <span>Inicio</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+        <!-- =========================================================
+             VISTA 1: PANTALLA DE INICIO (SELECCIÓN DE APARTADO)
+             ========================================================= -->
+        <section id="view-home" class="space-y-8">
+            <div class="bg-white rounded-3xl border border-tierra-200 p-6 sm:p-10 shadow-sm relative overflow-hidden">
+                <div class="max-w-2xl space-y-3">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-quinta-50 text-quinta-700 border border-quinta-200">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        Bienvenidos a Quinta Chambacú
+                    </span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-carbon-900 tracking-tight">
+                        Registro de Estadía y Control de Acceso
+                    </h2>
+                    <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                        Selecciona una opción para continuar. Si eres visitante, completa tu registro para calcular tu estadía y realizar el pago correspondiente.
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Tarjeta Visitas -->
+                <button type="button" onclick="openGuestView()" class="group text-left bg-white hover:bg-quinta-50/40 rounded-3xl border-2 border-tierra-200 hover:border-quinta-600 p-6 sm:p-8 shadow-sm transition-all flex flex-col justify-between gap-6 focus:outline-none">
+                    <div class="space-y-4">
+                        <div class="w-14 h-14 rounded-2xl bg-quinta-700 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                            <i data-lucide="users" class="w-7 h-7"></i>
+                        </div>
+                        <div class="space-y-1.5">
+                            <span class="text-xs font-bold uppercase tracking-wider text-quinta-700">Acceso Huéspedes</span>
+                            <h3 class="text-xl sm:text-2xl font-extrabold text-carbon-900">Visitas</h3>
+                            <p class="text-sm text-gray-600 leading-relaxed">
+                                Registra fechas, horarios y datos de cada visitante. El sistema calcula automáticamente el monto de la estadía y muestra las opciones de pago.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="inline-flex items-center gap-2 text-sm font-bold text-quinta-700 group-hover:translate-x-1 transition-transform">
+                        <span>Iniciar registro de visita</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </div>
+                </button>
+
+                <!-- Tarjeta Dueños -->
+                <button type="button" onclick="openOwnerAccess()" class="group text-left bg-white hover:bg-tierra-100/60 rounded-3xl border-2 border-tierra-200 hover:border-tierra-700 p-6 sm:p-8 shadow-sm transition-all flex flex-col justify-between gap-6 focus:outline-none">
+                    <div class="space-y-4">
+                        <div class="w-14 h-14 rounded-2xl bg-carbon-900 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                            <i data-lucide="shield-check" class="w-7 h-7"></i>
+                        </div>
+                        <div class="space-y-1.5">
+                            <span class="text-xs font-bold uppercase tracking-wider text-tierra-700">Acceso Restringido</span>
+                            <h3 class="text-xl sm:text-2xl font-extrabold text-carbon-900">Dueños (Propietarios de la propiedad)</h3>
+                            <p class="text-sm text-gray-600 leading-relaxed">
+                                Panel administrativo protegido con contraseña para verificar registros, controlar pagos, gestionar huellas del candado del portón y generar el código QR.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="inline-flex items-center gap-2 text-sm font-bold text-carbon-900 group-hover:translate-x-1 transition-transform">
+                        <i data-lucide="lock" class="w-4 h-4 text-tierra-700"></i>
+                        <span>Ingresar al panel administrativo</span>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             VISTA 2: FORMULARIO DE VISITAS (HUÉSPEDES)
+             ========================================================= -->
+        <section id="view-guest" class="hidden space-y-6">
+            <!-- Paso 1: Formulario de Registro -->
+            <div id="guest-form-container" class="bg-white rounded-3xl border border-tierra-200 p-6 sm:p-8 shadow-sm space-y-6">
+                <div class="border-b border-tierra-200 pb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-quinta-700">Registro de Huéspedes</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-carbon-900 mt-0.5">Datos de la Estadía</h2>
+                    </div>
+                    <div class="bg-tierra-50 border border-tierra-200 rounded-2xl px-4 py-2.5 text-xs space-y-0.5">
+                        <div class="font-bold text-carbon-900">Tarifas por persona / noche:</div>
+                        <div class="text-gray-600">Lunes a Jueves: <strong id="label-rate-weekday" class="text-quinta-800">₡10.000</strong></div>
+                        <div class="text-gray-600">Viernes, Sábado y Domingo: <strong id="label-rate-weekend" class="text-quinta-800">₡12.500</strong></div>
+                    </div>
+                </div>
+
+                <form id="visit-form" onsubmit="handleVisitSubmit(event)" class="space-y-6">
+                    <!-- Fechas y Horas -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="bg-tierra-50/70 p-4 rounded-2xl border border-tierra-200 space-y-3">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-quinta-800 flex items-center gap-1.5">
+                                <i data-lucide="log-in" class="w-4 h-4"></i>
+                                Entrada (Check-in)
+                            </h3>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-700 mb-1">Fecha *</label>
+                                    <input type="date" id="checkin-date" required onchange="recalculateStay()" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 bg-white text-sm font-medium focus:ring-2 focus:ring-quinta-600 focus:border-quinta-600 outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-700 mb-1">Hora *</label>
+                                    <input type="time" id="checkin-time" value="14:00" required class="w-full px-3 py-2.5 rounded-xl border border-gray-300 bg-white text-sm font-medium focus:ring-2 focus:ring-quinta-600 focus:border-quinta-600 outline-none">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-tierra-50/70 p-4 rounded-2xl border border-tierra-200 space-y-3">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-tierra-800 flex items-center gap-1.5">
+                                <i data-lucide="log-out" class="w-4 h-4"></i>
+                                Salida (Check-out)
+                            </h3>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-700 mb-1">Fecha *</label>
+                                    <input type="date" id="checkout-date" required onchange="recalculateStay()" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 bg-white text-sm font-medium focus:ring-2 focus:ring-quinta-600 focus:border-quinta-600 outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-700 mb-1">Hora *</label>
+                                    <input type="time" id="checkout-time" value="12:00" required class="w-full px-3 py-2.5 rounded-xl border border-gray-300 bg-white text-sm font-medium focus:ring-2 focus:ring-quinta-600 focus:border-quinta-600 outline-none">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cantidad de Personas y Placa -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1.5">Cantidad de Personas *</label>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="changeGuestCount(-1)" class="w-11 h-11 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 flex items-center justify-center font-bold text-lg text-gray-700 transition">−</button>
+                                <input type="number" id="guest-count" value="2" min="1" max="25" required onchange="renderGuestFields()" class="w-full h-11 text-center rounded-xl border border-gray-300 bg-white text-base font-extrabold text-carbon-900 focus:ring-2 focus:ring-quinta-600 outline-none">
+                                <button type="button" onclick="changeGuestCount(1)" class="w-11 h-11 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 flex items-center justify-center font-bold text-lg text-gray-700 transition">+</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1.5">Placa de Vehículo (Opcional)</label>
+                            <input type="text" id="vehicle-plate" placeholder="Ej. ABC-123" class="w-full h-11 px-3.5 rounded-xl border border-gray-300 bg-white text-sm uppercase font-semibold focus:ring-2 focus:ring-quinta-600 outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Listado Dinámico de Visitantes -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-extrabold text-carbon-900 flex items-center gap-2">
+                                <i data-lucide="user-check" class="w-4 h-4 text-quinta-700"></i>
+                                Datos de cada Visitante
+                            </h3>
+                            <span class="text-xs text-gray-500">Requerido para el candado del portón</span>
+                        </div>
+                        <div id="guests-list-container" class="space-y-3"></div>
+                    </div>
+
+                    <!-- Resumen de Cálculo en Vivo -->
+                    <div class="bg-quinta-900 text-white rounded-2xl p-5 sm:p-6 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-quinta-700 pb-3">
+                            <div>
+                                <span class="text-xs font-semibold uppercase tracking-wider text-quinta-200">Total Estimado de Estadía</span>
+                                <p id="calc-summary-text" class="text-xs text-quinta-100 mt-0.5">Calculando noches y personas...</p>
+                            </div>
+                            <div class="flex items-center gap-2.5 sm:justify-end">
+                                <div class="text-left sm:text-right">
+                                    <span id="calc-total-display" class="text-2xl sm:text-3xl font-extrabold tracking-tight">₡0</span>
+                                </div>
+                                <button type="button" onclick="copyCurrentCalculatedAmount()" class="px-3 py-1.5 rounded-xl bg-quinta-700 hover:bg-quinta-600 text-white text-xs font-bold transition flex items-center gap-1.5 shrink-0">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                    <span>Copiar monto</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="calc-breakdown-list" class="text-xs text-quinta-100 space-y-1"></div>
+                    </div>
+
+                    <!-- Botón Confirmar (Guardado Automático) -->
+                    <div class="pt-2">
+                        <button type="submit" id="btn-submit-visit" class="w-full py-4 px-6 rounded-2xl bg-quinta-700 hover:bg-quinta-800 text-white font-extrabold text-base shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+                            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                            <span>Confirmar Registro y Ver Opciones de Pago</span>
+                        </button>
+                        <p class="text-center text-xs text-gray-500 mt-2.5">
+                            Al confirmar, tu registro se guarda automáticamente para los propietarios de Quinta Chambacú.
+                        </p>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Paso 2: Confirmación y Opciones de Pago -->
+            <div id="guest-payment-container" class="hidden bg-white rounded-3xl border border-tierra-200 p-6 sm:p-8 shadow-sm space-y-6">
+                <div class="bg-quinta-50 border border-quinta-200 rounded-2xl p-4 sm:p-5 flex items-start gap-3.5">
+                    <div class="w-10 h-10 rounded-xl bg-quinta-700 text-white flex items-center justify-center shrink-0 mt-0.5">
+                        <i data-lucide="check" class="w-5 h-5"></i>
+                    </div>
+                    <div class="space-y-1">
+                        <h3 class="text-base sm:text-lg font-extrabold text-quinta-900">¡Registro Guardado Automáticamente!</h3>
+                        <p class="text-xs sm:text-sm text-quinta-800">
+                            Tus datos ya fueron enviados al panel de <strong>Quinta Chambacú</strong>. Realiza el pago por cualquiera de las siguientes vías para completar tu ingreso.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Monto Total a Pagar -->
+                <div class="bg-carbon-900 text-white rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                        <span class="text-xs uppercase tracking-wider text-gray-400 font-semibold">Monto Total a Cancelar</span>
+                        <div class="flex items-center gap-3 mt-1">
+                            <div id="payment-total-amount" class="text-3xl sm:text-4xl font-extrabold text-white">₡0</div>
+                            <button type="button" onclick="copyTextValue(String(lastConfirmedAmount), 'Monto copiado')" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition flex items-center gap-1.5">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                <span>Copiar</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="payment-stay-details" class="text-xs text-gray-300 space-y-1 sm:text-right"></div>
+                </div>
+
+                <!-- Opciones de Pago -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Opción 1: SINPE Móvil -->
+                    <div class="rounded-2xl border-2 border-quinta-600 bg-quinta-50/40 p-5 space-y-3 flex flex-col justify-between">
+                        <div class="space-y-2">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-quinta-700 text-white">
+                                <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+                                Opción 1: SINPE Móvil
+                            </span>
+                            <p class="text-xs text-gray-600">Transfiere el monto exacto al siguiente número SINPE Móvil:</p>
+                            <div class="bg-white border border-quinta-200 rounded-xl p-3.5 flex items-center justify-between gap-2">
+                                <span id="sinpe-number-display" class="text-xl sm:text-2xl font-extrabold tracking-wider text-carbon-900">71034842</span>
+                                <button type="button" onclick="copySinpeNumber()" class="px-3 py-2 rounded-xl bg-quinta-700 hover:bg-quinta-800 text-white text-xs font-bold transition flex items-center gap-1.5">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                    <span>Copiar</span>
+                                </button>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-gray-500">Indica tu nombre en el detalle del SINPE para verificarlo rápido en el portón.</p>
+                    </div>
+
+                    <!-- Opción 2: Transferencia Electrónica -->
+                    <div class="rounded-2xl border-2 border-tierra-300 bg-tierra-50/60 p-5 space-y-3 flex flex-col justify-between">
+                        <div class="space-y-2">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-tierra-800 text-white">
+                                <i data-lucide="landmark" class="w-3.5 h-3.5"></i>
+                                Opción 2: Transferencia Electrónica
+                            </span>
+                            <p class="text-xs text-gray-700 leading-relaxed">
+                                Si prefieres pagar por transferencia bancaria, <strong>solicita el número de cuenta IBAN directamente a los propietarios</strong> en el portón o envíanos un mensaje rápido para pasártelo.
+                            </p>
+                        </div>
+                        <a id="btn-request-iban" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-xl bg-tierra-800 hover:bg-tierra-700 text-white text-xs font-bold transition flex items-center justify-center gap-2">
+                            <i data-lucide="message-circle" class="w-4 h-4"></i>
+                            <span>Solicitar cuenta IBAN por WhatsApp</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Nota de Acceso, Wi-Fi y Candado del Portón -->
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 sm:p-5 flex items-start gap-3">
+                    <i data-lucide="key-round" class="w-5 h-5 text-amber-700 shrink-0 mt-0.5"></i>
+                    <div class="text-xs sm:text-sm text-amber-900 space-y-1">
+                        <p class="font-bold">Acceso al Portón y Contraseña Wi-Fi</p>
+                        <p>
+                            Una vez verificado tu pago, los propietarios registrarán las huellas de cada visitante en el <strong>candado del portón</strong> y te entregarán personalmente la clave del Wi-Fi y las indicaciones de la quinta.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                    <button type="button" onclick="resetGuestForm()" class="flex-1 py-3 px-4 rounded-xl border border-gray-300 hover:bg-gray-50 text-gray-700 text-sm font-bold transition">
+                        Registrar otra visita
+                    </button>
+                    <button type="button" onclick="goHome()" class="flex-1 py-3 px-4 rounded-xl bg-carbon-900 hover:bg-gray-800 text-white text-sm font-bold transition">
+                        Volver al inicio
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             VISTA 3: ACCESO DE DUEÑOS (CONTRASEÑA)
+             ========================================================= -->
+        <section id="view-owner-login" class="hidden max-w-md mx-auto py-6">
+            <div class="bg-white rounded-3xl border border-tierra-200 p-6 sm:p-8 shadow-sm space-y-6">
+                <div class="text-center space-y-2">
+                    <div class="w-14 h-14 rounded-2xl bg-carbon-900 text-white flex items-center justify-center mx-auto shadow-sm">
+                        <i data-lucide="lock" class="w-7 h-7"></i>
+                    </div>
+                    <h2 class="text-xl font-extrabold text-carbon-900">Dueños (Propietarios)</h2>
+                    <p class="text-xs sm:text-sm text-gray-600">
+                        Ingresa la contraseña administrativa de Quinta Chambacú para continuar.
+                    </p>
+                </div>
+
+                <form onsubmit="verifyOwnerPassword(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1.5">Contraseña de Acceso</label>
+                        <input type="password" id="owner-password-input" required placeholder="••••••••••••" class="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm font-semibold focus:ring-2 focus:ring-quinta-600 focus:border-quinta-600 outline-none">
+                        <p id="owner-login-error" class="hidden text-xs font-semibold text-red-600 mt-1.5">
+                            Contraseña incorrecta. Inténtalo de nuevo.
+                        </p>
+                    </div>
+                    <button type="submit" class="w-full py-3.5 px-4 rounded-xl bg-carbon-900 hover:bg-gray-800 text-white font-bold text-sm transition flex items-center justify-center gap-2">
+                        <i data-lucide="unlock" class="w-4 h-4"></i>
+                        <span>Entrar al Panel</span>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             VISTA 4: PANEL ADMINISTRATIVO DE DUEÑOS
+             ========================================================= -->
+        <section id="view-owner-dashboard" class="hidden space-y-6">
+            <!-- Cabecera del Panel -->
+            <div class="bg-white rounded-3xl border border-tierra-200 p-5 sm:p-6 shadow-sm flex flex-col gap-4">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-quinta-700">Panel Administrativo</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-carbon-900">Dueños (Propietarios de la propiedad)</h2>
+                    </div>
+                    <button type="button" onclick="lockOwnerSession()" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition flex items-center gap-1.5">
+                        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                        <span>Bloquear sesión</span>
+                    </button>
+                </div>
+
+                <!-- Pestañas del panel -->
+                <div class="inline-flex flex-wrap bg-tierra-200/80 p-1 rounded-2xl self-start no-print gap-1">
+                    <button id="tab-visits" type="button" onclick="switchOwnerTab('visits')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-carbon-900 shadow-xs transition flex items-center gap-1.5">
+                        <i data-lucide="clipboard-list" class="w-4 h-4 text-quinta-700"></i>
+                        <span>Visitas y Candado</span>
+                    </button>
+                    <button id="tab-qr" type="button" onclick="switchOwnerTab('qr')" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-gray-700 hover:text-carbon-900 transition flex items-center gap-1.5">
+                        <i data-lucide="qr-code" class="w-4 h-4 text-quinta-700"></i>
+                        <span>Código QR</span>
+                    </button>
+                    <button id="tab-settings" type="button" onclick="switchOwnerTab('settings')" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-gray-700 hover:text-carbon-900 transition flex items-center gap-1.5">
+                        <i data-lucide="settings" class="w-4 h-4 text-quinta-700"></i>
+                        <span>Ajustes</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- PESTAÑA 1: VISITAS Y CONTROL DEL CANDADO DEL PORTÓN -->
+            <div id="owner-panel-visits" class="space-y-5">
+                <!-- Resumen Financiero -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-white rounded-2xl border border-tierra-200 p-4 sm:p-5">
+                        <span class="text-xs font-semibold text-gray-500">Total Visitas Registradas</span>
+                        <div id="stat-total-visits" class="text-2xl font-extrabold text-carbon-900 mt-1">0</div>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-tierra-200 p-4 sm:p-5">
+                        <span class="text-xs font-semibold text-gray-500">Pagos Verificados</span>
+                        <div id="stat-paid-amount" class="text-2xl font-extrabold text-quinta-700 mt-1">₡0</div>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-tierra-200 p-4 sm:p-5">
+                        <span class="text-xs font-semibold text-gray-500">Pendiente por Cobrar</span>
+                        <div id="stat-pending-amount" class="text-2xl font-extrabold text-amber-600 mt-1">₡0</div>
+                    </div>
+                </div>
+
+                <!-- Listado de Reservas -->
+                <div id="owner-visits-list" class="space-y-4"></div>
+            </div>
+
+            <!-- PESTAÑA 2: CÓDIGO QR -->
+            <div id="owner-panel-qr" class="hidden bg-white rounded-3xl border border-tierra-200 p-6 sm:p-8 max-w-md mx-auto text-center space-y-6">
+                <div class="space-y-1.5">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-quinta-700">Acceso Directo a Visitas</span>
+                    <h3 class="text-xl font-extrabold text-carbon-900">Código QR — Quinta Chambacú</h3>
+                    <p class="text-xs sm:text-sm text-gray-600">
+                        Al escanear este código, los visitantes entran directamente al formulario de registro sin ver el panel administrativo.
+                    </p>
+                </div>
+
+                <div class="flex justify-center">
+                    <div id="qr-code-box" class="p-5 bg-white rounded-2xl border-2 border-tierra-200 shadow-xs inline-flex items-center justify-center"></div>
+                </div>
+
+                <div class="bg-tierra-50 rounded-xl border border-tierra-200 p-3 text-left">
+                    <span class="block text-[11px] font-bold text-gray-500 mb-0.5">Enlace directo de visitas:</span>
+                    <p id="qr-target-url" class="text-xs font-mono text-quinta-900 break-all"></p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 no-print">
+                    <button type="button" onclick="downloadQrPng()" class="flex-1 py-3 px-4 rounded-xl bg-quinta-700 hover:bg-quinta-800 text-white text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Descargar PNG</span>
+                    </button>
+                    <button type="button" onclick="window.print()" class="flex-1 py-3 px-4 rounded-xl border border-gray-300 hover:bg-gray-50 text-gray-800 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                        <span>Imprimir</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- PESTAÑA 3: AJUSTES -->
+            <div id="owner-panel-settings" class="hidden bg-white rounded-3xl border border-tierra-200 p-6 sm:p-8 max-w-xl mx-auto space-y-6">
+                <div>
+                    <h3 class="text-lg font-extrabold text-carbon-900">Ajustes de Tarifas, Pago y Contraseña</h3>
+                    <p class="text-xs text-gray-500 mt-0.5">Los cambios aplican inmediatamente para los nuevos registros.</p>
+                </div>
+
+                <form onsubmit="saveOwnerSettings(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Tarifa Lunes a Jueves (₡)</label>
+                            <input type="number" id="set-weekday-rate" required min="1000" step="500" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Tarifa Viernes a Domingo (₡)</label>
+                            <input type="number" id="set-weekend-rate" required min="1000" step="500" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-semibold">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Número SINPE Móvil</label>
+                        <input type="text" id="set-sinpe-number" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-semibold">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Contraseña de Dueños</label>
+                        <input type="text" id="set-owner-password" required minlength="4" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-semibold">
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-quinta-700 hover:bg-quinta-800 text-white font-bold text-sm transition flex items-center justify-center gap-2">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        <span>Guardar Cambios</span>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Lógica Principal de la Aplicación -->
+    <script>
+        // ==========================================
+        // 1. CONFIGURACIÓN Y ESTADO EN MEMORIA
+        // ==========================================
+        const STORAGE_KEYS = {
+            SETTINGS: 'quinta_chambacu_settings_v2',
+            VISITS: 'quinta_chambacu_visits_v2',
+            OWNER_UNLOCKED: 'quinta_chambacu_owner_unlocked'
+        };
+
+        const DEFAULT_SETTINGS = {
+            weekdayRate: 10000,   // Lunes (1) a Jueves (4)
+            weekendRate: 12500,   // Viernes (5), Sábado (6), Domingo (0)
+            sinpeNumber: '71034842',
+            whatsappNumber: '50671034842',
+            ownerPassword: 'Chambacu2000'
+        };
+
+        let appSettings = { ...DEFAULT_SETTINGS };
+        let visitsData = [];
+        let isOwnerAuthenticated = false;
+        let lastCalculatedAmount = 0;
+        let lastConfirmedAmount = 0;
+        let qrInstance = null;
+
+        // ==========================================
+        // 2. INICIALIZACIÓN Y PERSISTENCIA
+        // ==========================================
+        function loadLocalState() {
+            try {
+                const savedSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+                if (savedSettings) {
+                    appSettings = { ...DEFAULT_SETTINGS, ...JSON.parse(savedSettings) };
+                }
+            } catch (e) {
+                console.warn('Error leyendo ajustes:', e);
+            }
+
+            try {
+                const savedVisits = localStorage.getItem(STORAGE_KEYS.VISITS);
+                if (savedVisits) {
+                    visitsData = JSON.parse(savedVisits);
+                }
+            } catch (e) {
+                console.warn('Error leyendo visitas:', e);
+            }
+
+            try {
+                isOwnerAuthenticated = sessionStorage.getItem(STORAGE_KEYS.OWNER_UNLOCKED) === 'true';
+            } catch (e) {
+                isOwnerAuthenticated = false;
+            }
+        }
+
+        function persistVisits() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.VISITS, JSON.stringify(visitsData));
+            } catch (e) {
+                console.warn('No se pudo guardar en localStorage:', e);
+            }
+        }
+
+        function persistSettings() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appSettings));
+            } catch (e) {
+                console.warn('No se pudo guardar ajustes:', e);
+            }
+        }
+
+        function refreshIcons() {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            const bgClass = type === 'error'
+                ? 'bg-red-700 text-white'
+                : 'bg-carbon-900 text-white';
+
+            toast.className = `${bgClass} px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 transition-all duration-300 pointer-events-auto`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function formatColones(amount) {
+            return '₡' + Number(amount || 0).toLocaleString('es-CR');
+        }
+
+        function copyTextValue(text, successMsg = 'Copiado al portapapeles') {
+            if (!text) return;
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg);
+            } catch (err) {
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(text).then(() => showToast(successMsg));
+                }
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // ==========================================
+        // 3. NAVEGACIÓN ENTRE VISTAS
+        // ==========================================
+        function hideAllViews() {
+            ['view-home', 'view-guest', 'view-owner-login', 'view-owner-dashboard'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+        }
+
+        function goHome() {
+            hideAllViews();
+            document.getElementById('view-home').classList.remove('hidden');
+            document.getElementById('btn-home-nav').classList.add('hidden');
+            refreshIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openGuestView() {
+            hideAllViews();
+            document.getElementById('view-guest').classList.remove('hidden');
+            document.getElementById('btn-home-nav').classList.remove('hidden');
+            document.getElementById('guest-form-container').classList.remove('hidden');
+            document.getElementById('guest-payment-container').classList.add('hidden');
+
+            updateRateLabels();
+            initDefaultDatesIfEmpty();
+            renderGuestFields();
+            recalculateStay();
+            refreshIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openOwnerAccess() {
+            hideAllViews();
+            document.getElementById('btn-home-nav').classList.remove('hidden');
+
+            if (isOwnerAuthenticated) {
+                showOwnerDashboard();
+            } else {
+                document.getElementById('view-owner-login').classList.remove('hidden');
+                document.getElementById('owner-login-error').classList.add('hidden');
+                const passInput = document.getElementById('owner-password-input');
+                passInput.value = '';
+                setTimeout(() => passInput.focus(), 100);
+            }
+            refreshIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function verifyOwnerPassword(event) {
+            event.preventDefault();
+            const input = document.getElementById('owner-password-input');
+            const errorEl = document.getElementById('owner-login-error');
+
+            if (input.value.trim() === appSettings.ownerPassword) {
+                isOwnerAuthenticated = true;
+                try {
+                    sessionStorage.setItem(STORAGE_KEYS.OWNER_UNLOCKED, 'true');
+                } catch (e) {}
+                errorEl.classList.add('hidden');
+                showToast('Acceso concedido');
+                showOwnerDashboard();
+            } else {
+                errorEl.classList.remove('hidden');
+                input.focus();
+            }
+        }
+
+        function lockOwnerSession() {
+            isOwnerAuthenticated = false;
+            try {
+                sessionStorage.removeItem(STORAGE_KEYS.OWNER_UNLOCKED);
+            } catch (e) {}
+            showToast('Sesión bloqueada');
+            goHome();
+        }
+
+        function showOwnerDashboard() {
+            hideAllViews();
+            document.getElementById('view-owner-dashboard').classList.remove('hidden');
+            document.getElementById('btn-home-nav').classList.remove('hidden');
+            switchOwnerTab('visits');
+            renderOwnerVisits();
+            fillSettingsForm();
+            refreshIcons();
+        }
+
+        function switchOwnerTab(tabName) {
+            const tabs = ['visits', 'qr', 'settings'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                const panel = document.getElementById(`owner-panel-${t}`);
+                if (!btn || !panel) return;
+
+                if (t === tabName) {
+                    btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-carbon-900 shadow-xs transition flex items-center gap-1.5';
+                    panel.classList.remove('hidden');
+                } else {
+                    btn.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold text-gray-700 hover:text-carbon-900 transition flex items-center gap-1.5';
+                    panel.classList.add('hidden');
+                }
+            });
+
+            if (tabName === 'qr') {
+                renderQrCodeSection();
+            } else if (tabName === 'visits') {
+                renderOwnerVisits();
+            } else if (tabName === 'settings') {
+                fillSettingsForm();
+            }
+            refreshIcons();
+        }
+
+        // ==========================================
+        // 4. FORMULARIO DE VISITAS Y CÁLCULO DE TARIFAS
+        // ==========================================
+        function updateRateLabels() {
+            const wdEl = document.getElementById('label-rate-weekday');
+            const weEl = document.getElementById('label-rate-weekend');
+            if (wdEl) wdEl.textContent = formatColones(appSettings.weekdayRate);
+            if (weEl) weEl.textContent = formatColones(appSettings.weekendRate);
+        }
+
+        function initDefaultDatesIfEmpty() {
+            const inInput = document.getElementById('checkin-date');
+            const outInput = document.getElementById('checkout-date');
+            if (!inInput.value) {
+                const today = new Date();
+                const tomorrow = new Date(today);
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                inInput.value = today.toISOString().split('T')[0];
+                outInput.value = tomorrow.toISOString().split('T')[0];
+            }
+        }
+
+        function changeGuestCount(delta) {
+            const input = document.getElementById('guest-count');
+            const current = parseInt(input.value, 10) || 1;
+            const next = Math.min(25, Math.max(1, current + delta));
+            input.value = next;
+            renderGuestFields();
+        }
+
+        function renderGuestFields() {
+            const countInput = document.getElementById('guest-count');
+            const count = Math.min(25, Math.max(1, parseInt(countInput.value, 10) || 1));
+            countInput.value = count;
+
+            const container = document.getElementById('guests-list-container');
+            const existingValues = [];
+            container.querySelectorAll('.guest-row').forEach(row => {
+                existingValues.push({
+                    name: row.querySelector('.guest-name')?.value || '',
+                    idNumber: row.querySelector('.guest-id')?.value || '',
+                    age: row.querySelector('.guest-age')?.value || ''
+                });
+            });
+
+            container.innerHTML = '';
+            for (let i = 0; i < count; i++) {
+                const prev = existingValues[i] || { name: '', idNumber: '', age: '' };
+                const row = document.createElement('div');
+                row.className = 'guest-row bg-tierra-50/80 border border-tierra-200 rounded-2xl p-4 space-y-3';
+                row.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-quinta-800 uppercase tracking-wider">Visitante #${i + 1}</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                        <div class="sm:col-span-6">
+                            <label class="block text-[11px] font-bold text-gray-600 mb-1">Nombre completo *</label>
+                            <input type="text" required value="${prev.name.replace(/"/g, '&quot;')}" placeholder="Nombre y apellidos" class="guest-name w-full px-3 py-2 rounded-xl border border-gray-300 bg-white text-sm font-medium focus:ring-2 focus:ring-quinta-600 outline-none">
+                        </div>
+                        <div class="sm:col-span-4">
+                            <label class="block text-[11px] font-bold text-gray-600 mb-1">Cédula / Pasaporte *</label>
+                            <input type="text" required value="${prev.idNumber.replace(/"/g, '&quot;')}" placeholder="Número de identificación" class="guest-id w-full px-3 py-2 rounded-xl border border-gray-300 bg-white text-sm font-medium focus:ring-2 focus:ring-quinta-600 outline-none">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-bold text-gray-600 mb-1">Edad *</label>
+                            <input type="number" required min="0" max="120" value="${prev.age}" placeholder="Edad" class="guest-age w-full px-3 py-2 rounded-xl border border-gray-300 bg-white text-sm font-medium focus:ring-2 focus:ring-quinta-600 outline-none">
+                        </div>
+                    </div>
+                `;
+                container.appendChild(row);
+            }
+
+            recalculateStay();
+        }
+
+        function calculateStayPricing(checkinStr, checkoutStr, guestCount) {
+            if (!checkinStr || !checkoutStr) {
+                return { total: 0, nights: 0, weekdayNights: 0, weekendNights: 0, breakdown: [] };
+            }
+
+            const start = new Date(checkinStr + 'T12:00:00');
+            const end = new Date(checkoutStr + 'T12:00:00');
+            const diffDays = Math.round((end - start) / (1000 * 60 * 60 * 24));
+            const effectiveNights = diffDays > 0 ? diffDays : 1;
+
+            const dayNames = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+            let total = 0;
+            let weekdayNights = 0;
+            let weekendNights = 0;
+            const breakdown = [];
+
+            for (let i = 0; i < effectiveNights; i++) {
+                const current = new Date(start);
+                current.setDate(start.getDate() + i);
+                const dayOfWeek = current.getDay(); // 0=Dom, 5=Vie, 6=Sab
+                const isWeekend = (dayOfWeek === 5 || dayOfWeek === 6 || dayOfWeek === 0);
+                const rate = isWeekend ? Number(appSettings.weekendRate) : Number(appSettings.weekdayRate);
+                const nightSubtotal = rate * guestCount;
+
+                if (isWeekend) weekendNights++;
+                else weekdayNights++;
+
+                total += nightSubtotal;
+                breakdown.push({
+                    dateLabel: `${dayNames[dayOfWeek]} ${current.toLocaleDateString('es-CR', { day: '2-digit', month: 'short' })}`,
+                    isWeekend,
+                    rate,
+                    subtotal: nightSubtotal
+                });
+            }
+
+            return {
+                total,
+                nights: effectiveNights,
+                weekdayNights,
+                weekendNights,
+                breakdown
+            };
+        }
+
+        function recalculateStay() {
+            const checkin = document.getElementById('checkin-date').value;
+            const checkout = document.getElementById('checkout-date').value;
+            const count = Math.max(1, parseInt(document.getElementById('guest-count').value, 10) || 1);
+
+            const pricing = calculateStayPricing(checkin, checkout, count);
+            lastCalculatedAmount = pricing.total;
+
+            document.getElementById('calc-total-display').textContent = formatColones(pricing.total);
+            document.getElementById('calc-summary-text').textContent =
+                `${count} ${count === 1 ? 'persona' : 'personas'} × ${pricing.nights} ${pricing.nights === 1 ? 'noche' : 'noches'}`;
+
+            const breakdownEl = document.getElementById('calc-breakdown-list');
+            breakdownEl.innerHTML = pricing.breakdown.map(item => `
+                <div class="flex items-center justify-between">
+                    <span>• ${item.dateLabel} (${item.isWeekend ? 'Fin de semana' : 'Entre semana'} — ${formatColones(item.rate)}/pers.)</span>
+                    <span class="font-bold">${formatColones(item.subtotal)}</span>
+                </div>
+            `).join('');
+        }
+
+        function copyCurrentCalculatedAmount() {
+            copyTextValue(String(lastCalculatedAmount), `Monto ${formatColones(lastCalculatedAmount)} copiado`);
+        }
+
+        function handleVisitSubmit(event) {
+            event.preventDefault();
+
+            const checkinDate = document.getElementById('checkin-date').value;
+            const checkinTime = document.getElementById('checkin-time').value;
+            const checkoutDate = document.getElementById('checkout-date').value;
+            const checkoutTime = document.getElementById('checkout-time').value;
+            const vehiclePlate = document.getElementById('vehicle-plate').value.trim().toUpperCase();
+
+            const guests = [];
+            document.querySelectorAll('.guest-row').forEach(row => {
+                guests.push({
+                    name: row.querySelector('.guest-name').value.trim(),
+                    idNumber: row.querySelector('.guest-id').value.trim(),
+                    age: row.querySelector('.guest-age').value.trim(),
+                    fingerprintRegistered: false,
+                    fingerprintRemoved: false
+                });
+            });
+
+            const pricing = calculateStayPricing(checkinDate, checkoutDate, guests.length);
+            lastConfirmedAmount = pricing.total;
+
+            const newVisit = {
+                id: 'vis_' + Date.now(),
+                createdAt: new Date().toISOString(),
+                checkinDate,
+                checkinTime,
+                checkoutDate,
+                checkoutTime,
+                vehiclePlate,
+                guests,
+                nights: pricing.nights,
+                totalAmount: pricing.total,
+                paymentStatus: 'pending' // pending | paid
+            };
+
+            visitsData.unshift(newVisit);
+            persistVisits();
+
+            // Mostrar pantalla de pago
+            document.getElementById('guest-form-container').classList.add('hidden');
+            document.getElementById('guest-payment-container').classList.remove('hidden');
+
+            document.getElementById('payment-total-amount').textContent = formatColones(pricing.total);
+            document.getElementById('sinpe-number-display').textContent = appSettings.sinpeNumber;
+            document.getElementById('payment-stay-details').innerHTML = `
+                <div>Entrada: <strong>${checkinDate} (${checkinTime})</strong></div>
+                <div>Salida: <strong>${checkoutDate} (${checkoutTime})</strong></div>
+                <div>Huéspedes: <strong>${guests.length}</strong> · Noches: <strong>${pricing.nights}</strong></div>
+            `;
+
+            const leadGuest = guests[0]?.name || 'Visitante';
+            const waText = encodeURIComponent(
+                `Hola Quinta Chambacú, soy ${leadGuest}. Ya registré mi visita (${guests.length} personas, ${checkinDate} al ${checkoutDate}, total ${formatColones(pricing.total)}) y solicito el número de cuenta IBAN para realizar la transferencia electrónica.`
+            );
+            document.getElementById('btn-request-iban').href = `https://wa.me/${appSettings.whatsappNumber}?text=${waText}`;
+
+            showToast('Registro guardado correctamente');
+            refreshIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function copySinpeNumber() {
+            copyTextValue(appSettings.sinpeNumber, `SINPE ${appSettings.sinpeNumber} copiado`);
+        }
+
+        function resetGuestForm() {
+            document.getElementById('visit-form').reset();
+            document.getElementById('guest-count').value = 2;
+            initDefaultDatesIfEmpty();
+            renderGuestFields();
+            document.getElementById('guest-payment-container').classList.add('hidden');
+            document.getElementById('guest-form-container').classList.remove('hidden');
+            refreshIcons();
+        }
+
+        // ==========================================
+        // 5. PANEL DE DUEÑOS: VISITAS, CANDADO Y QR
+        // ==========================================
+        function renderOwnerVisits() {
+            const listEl = document.getElementById('owner-visits-list');
+            const totalVisitsEl = document.getElementById('stat-total-visits');
+            const paidAmountEl = document.getElementById('stat-paid-amount');
+            const pendingAmountEl = document.getElementById('stat-pending-amount');
+
+            let paidSum = 0;
+            let pendingSum = 0;
+
+            visitsData.forEach(v => {
+                if (v.paymentStatus === 'paid') paidSum += Number(v.totalAmount || 0);
+                else pendingSum += Number(v.totalAmount || 0);
+            });
+
+            if (totalVisitsEl) totalVisitsEl.textContent = visitsData.length;
+            if (paidAmountEl) paidAmountEl.textContent = formatColones(paidSum);
+            if (pendingAmountEl) pendingAmountEl.textContent = formatColones(pendingSum);
+
+            if (!listEl) return;
+
+            if (visitsData.length === 0) {
+                listEl.innerHTML = `
+                    <div class="bg-white rounded-3xl border border-tierra-200 p-8 text-center space-y-2">
+                        <p class="text-sm font-bold text-gray-700">Aún no hay visitas registradas</p>
+                        <p class="text-xs text-gray-500">Cuando un huésped complete el formulario en el apartado Visitas, aparecerá aquí automáticamente.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = visitsData.map(visit => {
+                const isPaid = visit.paymentStatus === 'paid';
+                const badgeClass = isPaid
+                    ? 'bg-quinta-100 text-quinta-800 border-quinta-300'
+                    : 'bg-amber-100 text-amber-800 border-amber-300';
+                const badgeText = isPaid ? 'Pagado' : 'Pendiente de pago';
+
+                const guestsHtml = (visit.guests || []).map((g, idx) => `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-tierra-50/90 border border-tierra-200 rounded-xl p-3">
+                        <div>
+                            <div class="text-xs sm:text-sm font-bold text-carbon-900">${idx + 1}. ${g.name}</div>
+                            <div class="text-[11px] text-gray-600">Cédula: <strong>${g.idNumber}</strong> · Edad: <strong>${g.age} años</strong></div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="toggleGuestFingerprint('${visit.id}', ${idx}, 'registered')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition flex items-center gap-1 ${g.fingerprintRegistered ? 'bg-quinta-700 text-white border-quinta-700' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'}">
+                                <i data-lucide="fingerprint" class="w-3.5 h-3.5"></i>
+                                <span>${g.fingerprintRegistered ? 'Huella registrada' : 'Registrar huella'}</span>
+                            </button>
+                            <button type="button" onclick="toggleGuestFingerprint('${visit.id}', ${idx}, 'removed')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition flex items-center gap-1 ${g.fingerprintRemoved ? 'bg-carbon-900 text-white border-carbon-900' : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'}">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                <span>${g.fingerprintRemoved ? 'Huella borrada' : 'Borrar al salir'}</span>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+
+                return `
+                    <div class="bg-white rounded-3xl border border-tierra-200 p-5 sm:p-6 shadow-xs space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-tierra-200 pb-4">
+                            <div class="space-y-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ${badgeClass}">${badgeText}</span>
+                                    <span class="text-xs text-gray-500">Entrada: <strong>${visit.checkinDate} ${visit.checkinTime}</strong> · Salida: <strong>${visit.checkoutDate} ${visit.checkoutTime}</strong></span>
+                                </div>
+                                <div class="text-lg font-extrabold text-carbon-900">
+                                    Total: ${formatColones(visit.totalAmount)}
+                                    <span class="text-xs font-medium text-gray-500">(${visit.guests.length} pers. / ${visit.nights} noches${visit.vehiclePlate ? ' · Placa: ' + visit.vehiclePlate : ''})</span>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="toggleVisitPayment('${visit.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${isPaid ? 'bg-amber-100 text-amber-800 hover:bg-amber-200' : 'bg-quinta-700 text-white hover:bg-quinta-800'}">
+                                    ${isPaid ? 'Marcar Pendiente' : 'Confirmar Pago'}
+                                </button>
+                                <button type="button" onclick="deleteVisitRecord('${visit.id}')" title="Eliminar registro" class="p-2 rounded-xl border border-gray-200 text-gray-500 hover:text-red-600 hover:bg-red-50 transition">
+                                    <i data-lucide="trash" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="text-xs font-extrabold uppercase tracking-wider text-quinta-800 flex items-center gap-1.5">
+                                <i data-lucide="fingerprint" class="w-4 h-4"></i>
+                                Control de Huellas — Candado del Portón
+                            </div>
+                            <div class="space-y-2">
+                                ${guestsHtml}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            refreshIcons();
+        }
+
+        function toggleVisitPayment(visitId) {
+            const visit = visitsData.find(v => v.id === visitId);
+            if (!visit) return;
+            visit.paymentStatus = visit.paymentStatus === 'paid' ? 'pending' : 'paid';
+            persistVisits();
+            renderOwnerVisits();
+            showToast(visit.paymentStatus === 'paid' ? 'Pago marcado como verificado' : 'Pago marcado como pendiente');
+        }
+
+        function toggleGuestFingerprint(visitId, guestIndex, actionType) {
+            const visit = visitsData.find(v => v.id === visitId);
+            if (!visit || !visit.guests[guestIndex]) return;
+
+            const guest = visit.guests[guestIndex];
+            if (actionType === 'registered') {
+                guest.fingerprintRegistered = !guest.fingerprintRegistered;
+            } else if (actionType === 'removed') {
+                guest.fingerprintRemoved = !guest.fingerprintRemoved;
+            }
+
+            persistVisits();
+            renderOwnerVisits();
+        }
+
+        function deleteVisitRecord(visitId) {
+            visitsData = visitsData.filter(v => v.id !== visitId);
+            persistVisits();
+            renderOwnerVisits();
+            showToast('Registro eliminado');
+        }
+
+        /**
+         * Obtiene la URL directa hacia el formulario de visitas para el código QR.
+         */
+        function getGuestQrUrl() {
+            try {
+                const url = new URL(window.location.href);
+                url.searchParams.set('modo', 'visitas');
+                return url.toString();
+            } catch (err) {
+                return 'https://quintachambacu.local/?modo=visitas';
+            }
+        }
+
+        /**
+         * Renderiza el código QR dentro del panel de dueños.
+         */
+        function renderQrCodeSection() {
+            const box = document.getElementById('qr-code-box');
+            const urlText = document.getElementById('qr-target-url');
+            if (!box || typeof QRCode === 'undefined') return;
+
+            const targetUrl = getGuestQrUrl();
+            if (urlText) urlText.textContent = targetUrl;
+
+            box.innerHTML = '';
+            qrInstance = new QRCode(box, {
+                text: targetUrl,
+                width: 210,
+                height: 210,
+                colorDark: '#141816',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.M
+            });
+        }
+
+        function downloadQrPng() {
+            const canvas = document.querySelector('#qr-code-box canvas');
+            const img = document.querySelector('#qr-code-box img');
+            const link = document.createElement('a');
+            link.download = 'QR-Quinta-Chambacu-Visitas.png';
+
+            if (canvas) {
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            } else if (img && img.src) {
+                link.href = img.src;
+                link.click();
+            } else {
+                showToast('Genera primero el código QR', 'error');
+            }
+        }
+
+        function fillSettingsForm() {
+            document.getElementById('set-weekday-rate').value = appSettings.weekdayRate;
+            document.getElementById('set-weekend-rate').value = appSettings.weekendRate;
+            document.getElementById('set-sinpe-number').value = appSettings.sinpeNumber;
+            document.getElementById('set-owner-password').value = appSettings.ownerPassword;
+        }
+
+        function saveOwnerSettings(event) {
+            event.preventDefault();
+            appSettings.weekdayRate = Math.max(1000, parseInt(document.getElementById('set-weekday-rate').value, 10) || 10000);
+            appSettings.weekendRate = Math.max(1000, parseInt(document.getElementById('set-weekend-rate').value, 10) || 12500);
+            appSettings.sinpeNumber = document.getElementById('set-sinpe-number').value.trim() || '71034842';
+            appSettings.ownerPassword = document.getElementById('set-owner-password').value.trim() || 'Chambacu2000';
+
+            persistSettings();
+            updateRateLabels();
+            showToast('Ajustes guardados correctamente');
+        }
+
+        // ==========================================
+        // 6. ARRANQUE DE LA APLICACIÓN
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            loadLocalState();
+            updateRateLabels();
+            refreshIcons();
+
+            // Si entran desde el QR (?modo=visitas), abrir directo el formulario de huéspedes
+            try {
+                const params = new URLSearchParams(window.location.search);
+                if (params.get('modo') === 'visitas') {
+                    openGuestView();
+                } else {
+                    goHome();
+                }
+            } catch (e) {
+                goHome();
+            }
+        });
+    </script>
+</body>
+</html>
